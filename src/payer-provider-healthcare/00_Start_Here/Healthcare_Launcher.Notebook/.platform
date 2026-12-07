@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "Healthcare_Launcher",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "18d1ef19-a29b-8893-4700-85b7918a6eea"
+  }
+}

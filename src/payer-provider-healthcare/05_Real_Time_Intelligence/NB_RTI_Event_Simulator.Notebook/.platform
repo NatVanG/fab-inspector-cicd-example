@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "NB_RTI_Event_Simulator",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "41e72913-fc68-968e-451c-f5355bdb85fb"
+  }
+}

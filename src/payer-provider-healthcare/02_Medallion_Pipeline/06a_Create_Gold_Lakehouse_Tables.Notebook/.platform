@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "06a_Create_Gold_Lakehouse_Tables",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2e76c61e-3f10-86e9-4707-f72e3716e9da"
+  }
+}

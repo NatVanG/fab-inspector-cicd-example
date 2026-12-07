@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "HealthcareDemoHLS"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2ad05e78-1f8d-9458-4cc6-85a53312a072"
+  }
+}

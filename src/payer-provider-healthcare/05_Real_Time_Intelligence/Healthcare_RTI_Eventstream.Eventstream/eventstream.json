@@ -1,0 +1,74 @@
+{
+  "sources": [
+    {
+      "id": "c1acc8d3-f9fc-4a52-b5e5-89a3bb2983d0",
+      "name": "HealthcareCustomEndpoint",
+      "type": "CustomEndpoint",
+      "properties": {}
+    }
+  ],
+  "destinations": [
+    {
+      "id": "6b7e2327-117d-42e8-8950-644aa83ea621",
+      "name": "HealthcareEventhouse",
+      "type": "Eventhouse",
+      "properties": {
+        "dataIngestionMode": "ProcessedIngestion",
+        "workspaceId": "00000000-0000-0000-0000-000000000000",
+        "itemId": "61f00005-a3ed-b8f6-481d-b7453dea48a4",
+        "databaseName": "Healthcare_RTI_DB",
+        "tableName": "rti_all_events",
+        "inputSerialization": {
+          "type": "Json",
+          "properties": {
+            "encoding": "UTF8"
+          }
+        }
+      },
+      "inputNodes": [
+        {
+          "name": "HealthcareRTI-stream"
+        }
+      ]
+    },
+    {
+      "id": "8ec7f6d5-b58f-4385-8537-5a92a5f3d155",
+      "name": "BronzeLakehouse",
+      "type": "Lakehouse",
+      "properties": {
+        "workspaceId": "00000000-0000-0000-0000-000000000000",
+        "itemId": "2873a2e3-f222-9871-414a-106ddedae977",
+        "schema": "",
+        "deltaTable": "rti_raw_events",
+        "minimumRows": 1000,
+        "maximumDurationInSeconds": 120,
+        "inputSerialization": {
+          "type": "Json",
+          "properties": {
+            "encoding": "UTF8"
+          }
+        }
+      },
+      "inputNodes": [
+        {
+          "name": "HealthcareRTI-stream"
+        }
+      ]
+    }
+  ],
+  "streams": [
+    {
+      "id": "ba2d640d-43a0-4131-8d70-2a9444ac0ac5",
+      "name": "HealthcareRTI-stream",
+      "type": "DefaultStream",
+      "properties": {},
+      "inputNodes": [
+        {
+          "name": "HealthcareCustomEndpoint"
+        }
+      ]
+    }
+  ],
+  "operators": [],
+  "compatibilityLevel": "1.1"
+}

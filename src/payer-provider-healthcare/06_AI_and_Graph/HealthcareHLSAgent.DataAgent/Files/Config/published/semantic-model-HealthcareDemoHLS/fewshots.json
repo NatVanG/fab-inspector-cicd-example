@@ -1,0 +1,65 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/dataAgent/definition/fewShots/1.0.0/schema.json",
+  "fewShots": [
+    {
+      "id": "80d9bef0-70ec-451e-be92-2ab19e4d66f7",
+      "question": "What is the overall claim denial rate?",
+      "query": "EVALUATE ROW(\"Denial Rate\", [Denial Rate], \"Total Claims\", [Total Claims])"
+    },
+    {
+      "id": "37cdaa33-a2ae-493b-871d-c00723a489cf",
+      "question": "What is the denial rate by payer?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    dim_payer[payer_name],\n    \"Denial Rate\", [Denial Rate],\n    \"Total Claims\", [Total Claims],\n    \"Total Billed\", [Total Billed]\n)\nORDER BY [Denial Rate] DESC"
+    },
+    {
+      "id": "d6352d2a-8f36-4c3a-8d29-be70cd16e8a0",
+      "question": "What is the 30-day readmission rate trend by month?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    dim_date[year],\n    dim_date[month_number],\n    dim_date[month_name],\n    \"Readmission Rate\", [Readmission Rate],\n    \"Total Encounters\", [Total Encounters]\n)\nORDER BY dim_date[year], dim_date[month_number]"
+    },
+    {
+      "id": "326047ec-5f47-4e5f-8dec-559a2a9147b8",
+      "question": "What is the readmission rate by encounter type?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    fact_encounter[encounter_type],\n    \"Readmission Rate\", [Readmission Rate],\n    \"Total Encounters\", [Total Encounters],\n    \"Avg Length of Stay\", [Avg Length of Stay]\n)\nORDER BY [Readmission Rate] DESC"
+    },
+    {
+      "id": "430fc06b-430e-478a-9e71-ef9235d903ce",
+      "question": "How many encounters are in each readmission risk category?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    fact_encounter[readmission_risk_category],\n    \"Total Encounters\", [Total Encounters],\n    \"Avg Readmission Risk\", [Avg Readmission Risk]\n)\nORDER BY [Total Encounters] DESC"
+    },
+    {
+      "id": "a43ab566-b2db-4425-b4a5-3ec5fe4c8340",
+      "question": "What is medication adherence rate by drug class?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    agg_medication_adherence[drug_class],\n    \"Adherent Rate\", [Adherent Rate],\n    \"Avg PDC Score\", [Avg PDC Score]\n)\nORDER BY [Adherent Rate] DESC"
+    },
+    {
+      "id": "b46a6848-d7bd-4800-9885-e46416fbb714",
+      "question": "How many patients are adherent vs non-adherent?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    agg_medication_adherence[adherence_category],\n    \"Patients\", DISTINCTCOUNT(agg_medication_adherence[patient_key])\n)\nORDER BY [Patients] DESC"
+    },
+    {
+      "id": "abd758d8-4fb2-4bc5-8eca-c0f8cde3eff0",
+      "question": "Compare prescription cost by payer.",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    dim_payer[payer_name],\n    \"Total Rx Cost\", [Total Rx Cost],\n    \"Payer Rx Cost\", [Payer Rx Cost],\n    \"Patient Copay Total\", [Patient Copay Total],\n    \"Generic Fill Rate\", [Generic Fill Rate]\n)\nORDER BY [Total Rx Cost] DESC"
+    },
+    {
+      "id": "4a136c22-4864-4499-8010-6734cbc939c2",
+      "question": "Which payers have the lowest collection rate?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    dim_payer[payer_name],\n    \"Collection Rate\", [Collection Rate],\n    \"Total Billed\", [Total Billed],\n    \"Total Paid\", [Total Paid]\n)\nORDER BY [Collection Rate] ASC"
+    },
+    {
+      "id": "d4fa8fcf-fab3-44e7-a6eb-ba06050e9e2b",
+      "question": "What is the average length of stay by encounter type?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    fact_encounter[encounter_type],\n    \"Avg Length of Stay\", [Avg Length of Stay],\n    \"Total Encounters\", [Total Encounters]\n)\nORDER BY [Avg Length of Stay] DESC"
+    },
+    {
+      "id": "e605c1f6-2d06-4a64-bda1-ad6d4b8efb25",
+      "question": "How many patients are in each age group?",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    dim_patient[age_group],\n    \"Total Patients\", [Total Patients]\n)\nORDER BY dim_patient[age_group]"
+    },
+    {
+      "id": "39e8c6d4-8ebb-4e76-ac18-7168112f1d8f",
+      "question": "What is our YoY charge growth?",
+      "query": "EVALUATE ROW(\n    \"YTD Charges\", [YTD Charges],\n    \"PY Charges\", [PY Charges],\n    \"YoY Charge Growth\", [YoY Charge Growth]\n)"
+    }
+  ]
+}

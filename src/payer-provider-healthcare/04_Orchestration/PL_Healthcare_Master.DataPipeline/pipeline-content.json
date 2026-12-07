@@ -1,0 +1,95 @@
+{
+  "properties": {
+    "description": "Master orchestrator pipeline. Set load_mode to 'full' (initial deployment) or 'incremental' (day-2+ CSV batches). Both modes run the same notebook chain. No human intervention required — schedule with a trigger for automated daily incremental loads.",
+    "activities": [
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@equals(pipeline().parameters.load_mode, 'incremental')",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "TridentNotebook",
+              "typeProperties": {
+                "notebookId": "2430d850-7248-aef3-4495-f3cca4e1bc6b",
+                "workspaceId": "00000000-0000-0000-0000-000000000000",
+                "parameters": {}
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Generate_Incremental_Data",
+              "description": "Auto-generate today's incremental CSV batch (encounters, claims, prescriptions, diagnoses, patient updates) before running the ETL pipeline",
+              "dependsOn": []
+            },
+            {
+              "type": "ExecutePipeline",
+              "typeProperties": {
+                "pipeline": {
+                  "referenceName": "7a47f50c-596e-b723-4126-fd44355e3b65",
+                  "type": "PipelineReference"
+                },
+                "parameters": {
+                  "load_mode": "incremental"
+                },
+                "waitOnCompletion": true
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Execute_Incremental_Load",
+              "description": "Run the ETL pipeline with load_mode=incremental (Bronze append → Silver dedup → Gold MERGE → SM Refresh)",
+              "dependsOn": [
+                {
+                  "activity": "Generate_Incremental_Data",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "type": "ExecutePipeline",
+              "typeProperties": {
+                "pipeline": {
+                  "referenceName": "7a47f50c-596e-b723-4126-fd44355e3b65",
+                  "type": "PipelineReference"
+                },
+                "parameters": {
+                  "load_mode": "full"
+                },
+                "waitOnCompletion": true
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Execute_Full_Load",
+              "description": "Run the ETL pipeline with load_mode=full (Bronze overwrite → Silver → Gold → SM Refresh)",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "Check_Load_Mode",
+        "description": "Branch based on the load_mode parameter — full or incremental",
+        "dependsOn": []
+      }
+    ],
+    "parameters": {
+      "load_mode": {
+        "type": "string",
+        "defaultValue": "full"
+      }
+    },
+    "annotations": []
+  }
+}
