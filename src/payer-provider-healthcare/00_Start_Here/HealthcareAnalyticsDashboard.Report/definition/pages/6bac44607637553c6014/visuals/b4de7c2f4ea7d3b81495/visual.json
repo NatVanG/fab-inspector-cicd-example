@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b4de7c2f4ea7d3b81495",
+  "position": {
+    "x": 773.98663697104678,
+    "y": 223.78619153674833,
+    "z": 10000,
+    "height": 208.10690423162583,
+    "width": 494.61024498886417,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_diagnosis"
+                    }
+                  },
+                  "Property": "icd_category"
+                }
+              },
+              "queryRef": "dim_diagnosis.icd_category",
+              "nativeQueryRef": "icd_category",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_diagnosis"
+                    }
+                  },
+                  "Property": "Patients with Chronic Conditions"
+                }
+              },
+              "queryRef": "fact_diagnosis.Patients with Chronic Conditions",
+              "nativeQueryRef": "Patients with Chronic Conditions"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_diagnosis"
+                  }
+                },
+                "Property": "Patients with Chronic Conditions"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top Chronic Conditions'"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

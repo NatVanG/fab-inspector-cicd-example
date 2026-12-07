@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9498def71cbc635c15a3",
+  "position": {
+    "x": 834.39323507480447,
+    "y": 204.04943599181354,
+    "z": 10000,
+    "height": 300.22560327457916,
+    "width": 445.78953213498119,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_patient"
+                    }
+                  },
+                  "Property": "first_name"
+                }
+              },
+              "queryRef": "dim_patient.first_name",
+              "nativeQueryRef": "first_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_patient"
+                    }
+                  },
+                  "Property": "last_name"
+                }
+              },
+              "queryRef": "dim_patient.last_name",
+              "nativeQueryRef": "last_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_medication"
+                    }
+                  },
+                  "Property": "drug_class"
+                }
+              },
+              "queryRef": "dim_medication.drug_class",
+              "nativeQueryRef": "drug_class"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "agg_medication_adherence"
+                    }
+                  },
+                  "Property": "Avg PDC Score"
+                }
+              },
+              "queryRef": "agg_medication_adherence.Avg PDC Score",
+              "nativeQueryRef": "Avg PDC Score"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
