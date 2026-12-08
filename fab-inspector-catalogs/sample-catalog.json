@@ -1,0 +1,10 @@
+{
+  "name": "Fab Inspector Rules Catalog",
+  "ruleSets": [
+    {
+      "name": "PBI Report Base Rules",
+      "type": "url",
+      "path": "https://raw.githubusercontent.com/NatVanG/fab-inspector-rules-library/main/rulesets/fabric-best-practice/PBI-report-base-rules.json"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "KQLDashboard",
+    "displayName": "Healthcare RTI Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d3c12092-ccde-b345-42c4-292bb1c15b29"
+  }
+}

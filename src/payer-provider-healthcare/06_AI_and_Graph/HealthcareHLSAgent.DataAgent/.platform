@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataAgent",
+    "displayName": "HealthcareHLSAgent",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "558611ef-1add-9e76-4f64-3af3d77e7698"
+  }
+}

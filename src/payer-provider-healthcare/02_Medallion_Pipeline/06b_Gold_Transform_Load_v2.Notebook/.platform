@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "06b_Gold_Transform_Load_v2",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "59e6bf3b-3c5d-ac5c-44d1-e6e0acc4bd34"
+  }
+}

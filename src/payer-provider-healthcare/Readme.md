@@ -1,0 +1,1 @@
+This payer-provider healthcare module was created from the Microsoft Fabric Jumpstart template at https://jumpstart.fabric.microsoft.com/catalog/payer-provider-healthcare/

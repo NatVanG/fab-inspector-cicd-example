@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "payer-provider-healthcare-setup"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2509023a-bf30-98bd-4fdc-17dd72012e30"
+  }
+}

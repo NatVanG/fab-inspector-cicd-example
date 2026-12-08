@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "01_Bronze_Ingest_CSV",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "096a6df9-fd2d-95f2-4755-2c055f602835"
+  }
+}

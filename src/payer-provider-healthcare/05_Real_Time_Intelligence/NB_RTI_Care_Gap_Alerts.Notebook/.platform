@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "NB_RTI_Care_Gap_Alerts",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3367c9b5-ddc5-8033-4975-d4c6b6768b67"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "properties": {
+    "description": "Parameterised ETL pipeline. Accepts load_mode (full|incremental). No ML notebooks - risk scores come from source data. Chain: Bronze > Silver Clean > Silver Enrich > Gold Star Schema. Direct Lake semantic model picks up changes automatically.",
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "096a6df9-fd2d-95f2-4755-2c055f602835",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "load_mode": {
+              "value": {
+                "value": "@pipeline().parameters.load_mode",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Bronze_Ingest",
+        "description": "Ingest CSV data into Bronze Delta tables (full=overwrite, incremental=append+archive)",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "e482ac73-7a0a-a0a4-4458-71bea308cd3f",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Silver_Stage_Clean",
+        "description": "Clean, validate, and deduplicate Bronze data into Silver Stage tables",
+        "dependsOn": [
+          {
+            "activity": "Bronze_Ingest",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "f4252e66-b98b-a701-4567-58a2605c66c3",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Silver_ODS_Enrich",
+        "description": "Enrich Silver data with reference joins and derived business columns",
+        "dependsOn": [
+          {
+            "activity": "Silver_Stage_Clean",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "2e76c61e-3f10-86e9-4707-f72e3716e9da",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Create_Gold_Tables",
+        "description": "Create empty Gold Delta tables in lh_gold_curated (idempotent - uses CREATE TABLE IF NOT EXISTS)",
+        "dependsOn": [
+          {
+            "activity": "Silver_ODS_Enrich",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "59e6bf3b-3c5d-ac5c-44d1-e6e0acc4bd34",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "load_mode": {
+              "value": {
+                "value": "@pipeline().parameters.load_mode",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Gold_Star_Schema",
+        "description": "Build Gold star schema - SCD2 dimensions + MERGE facts (full=drop+rebuild, incremental=merge)",
+        "dependsOn": [
+          {
+            "activity": "Create_Gold_Tables",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "load_mode": {
+        "type": "string",
+        "defaultValue": "full"
+      }
+    }
+  }
+}

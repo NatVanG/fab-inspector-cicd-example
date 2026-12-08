@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "NB_RTI_HighCost_Trajectory",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9abb59ba-ebcc-8946-429a-65afbdb2a552"
+  }
+}

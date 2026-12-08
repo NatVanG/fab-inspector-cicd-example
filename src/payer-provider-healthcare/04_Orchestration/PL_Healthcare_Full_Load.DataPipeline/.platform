@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "PL_Healthcare_Full_Load",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7a47f50c-596e-b723-4126-fd44355e3b65"
+  }
+}
