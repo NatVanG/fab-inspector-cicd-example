@@ -1,0 +1,122 @@
+name: fab-inspector-cli-certificate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Compatible Fab Inspector release tag, or 'latest' (see README)"
+        required: true
+        default: "v4.2.0"
+      runner:
+        description: "Runner operating system"
+        required: true
+        type: choice
+        options:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+jobs:
+  run-fab-inspector-cli:
+    runs-on: ${{ inputs.runner }}
+    environment: fabric
+    env:
+      FABRIC_CLIENT_ID: ${{ vars.FABRIC_CLIENT_ID }}
+      FABRIC_TENANT_ID: ${{ vars.FABRIC_TENANT_ID }}
+      ONELAKE_OUTPUT_FOLDER: ${{ vars.ONELAKE_OUTPUT_FOLDER }}
+
+    steps:
+      - name: Validate configuration
+        shell: bash
+        run: |
+          : "${FABRIC_CLIENT_ID:?Set the fabric environment variable FABRIC_CLIENT_ID}"
+          : "${FABRIC_TENANT_ID:?Set the fabric environment variable FABRIC_TENANT_ID}"
+          : "${ONELAKE_OUTPUT_FOLDER:?Set the fabric environment variable ONELAKE_OUTPUT_FOLDER}"
+          if [[ ! "$ONELAKE_OUTPUT_FOLDER" =~ ^https://onelake\.dfs\.fabric\.microsoft\.com/[^/]+/[^/]+/Files/.+ ]]; then
+            echo "::error::ONELAKE_OUTPUT_FOLDER must be a OneLake HTTPS folder URL under a lakehouse's Files directory."
+            exit 1
+          fi
+
+      - name: Check out the code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET runtime
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download and install Fab Inspector CLI on Linux
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/download-fab-inspector-linux
+        with:
+          version: ${{ inputs.version }}
+
+      - name: Download and install Fab Inspector CLI on Windows
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/download-fab-inspector-windows
+        with:
+          version: ${{ inputs.version }}
+
+      - name: Download and install Fab Inspector CLI on macOS
+        if: runner.os == 'macOS'
+        uses: ./.github/actions/download-fab-inspector-macos
+        with:
+          version: ${{ inputs.version }}
+
+      - name: Stage private certificate
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          FABRIC_CERTIFICATE_BASE64: ${{ secrets.FABRIC_CERTIFICATE_BASE64 }}
+          FABRIC_CERTIFICATE_PASSWORD: ${{ secrets.FABRIC_CERTIFICATE_PASSWORD }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const encoded = (process.env.FABRIC_CERTIFICATE_BASE64 || '').replace(/\s/g, '');
+            if (!encoded || !process.env.FABRIC_CERTIFICATE_PASSWORD) {
+              throw new Error('Set fabric environment secrets FABRIC_CERTIFICATE_BASE64 and FABRIC_CERTIFICATE_PASSWORD.');
+            }
+            const certificate = Buffer.from(encoded, 'base64');
+            if (certificate.toString('base64') !== encoded) {
+              throw new Error('FABRIC_CERTIFICATE_BASE64 must contain a valid base64-encoded PFX.');
+            }
+            const directory = path.join(process.env.RUNNER_TEMP, 'fab-inspector-certificate');
+            fs.mkdirSync(directory, { mode: 0o700 });
+            if (process.platform === 'win32') {
+              const { execFileSync } = require('node:child_process');
+              const account = execFileSync('whoami', [], { encoding: 'utf8' }).trim();
+              execFileSync('icacls', [
+                directory, '/inheritance:r', '/grant:r', `${account}:(OI)(CI)F`
+              ]);
+            }
+            fs.writeFileSync(path.join(directory, 'client.pfx'), certificate, { mode: 0o600, flag: 'wx' });
+
+      - name: Run Fab Inspector CLI (certificate)
+        shell: bash
+        env:
+          FABRIC_CERTIFICATE_PASSWORD: ${{ secrets.FABRIC_CERTIFICATE_PASSWORD }}
+        run: |
+          fab-inspector \
+            -fabricitem ./src \
+            -rulescatalog ./fab-inspector-catalogs/sample-catalog.json \
+            -authmethod certificate \
+            -certificatepath "$RUNNER_TEMP/fab-inspector-certificate/client.pfx" \
+            -output "$ONELAKE_OUTPUT_FOLDER" \
+            -formats "GitHub,JSON"
+
+      - name: Remove private certificate
+        if: always()
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            fs.rmSync(path.join(process.env.RUNNER_TEMP, 'fab-inspector-certificate'), {
+              recursive: true, force: true
+            });

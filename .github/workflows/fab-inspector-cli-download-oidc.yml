@@ -1,0 +1,95 @@
+name: fab-inspector-cli-oidc
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Compatible Fab Inspector release tag, or 'latest' (see README)"
+        required: true
+        default: "v4.2.0"
+      runner:
+        description: "Runner operating system"
+        required: true
+        type: choice
+        options:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+jobs:
+  run-fab-inspector-cli:
+    runs-on: ${{ inputs.runner }}
+    environment: fabric
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FABRIC_CLIENT_ID: ${{ vars.FABRIC_CLIENT_ID }}
+      FABRIC_TENANT_ID: ${{ vars.FABRIC_TENANT_ID }}
+      ONELAKE_OUTPUT_FOLDER: ${{ vars.ONELAKE_OUTPUT_FOLDER }}
+
+    steps:
+      - name: Validate configuration
+        shell: bash
+        run: |
+          : "${FABRIC_CLIENT_ID:?Set the fabric environment variable FABRIC_CLIENT_ID}"
+          : "${FABRIC_TENANT_ID:?Set the fabric environment variable FABRIC_TENANT_ID}"
+          : "${ONELAKE_OUTPUT_FOLDER:?Set the fabric environment variable ONELAKE_OUTPUT_FOLDER}"
+          if [[ ! "$ONELAKE_OUTPUT_FOLDER" =~ ^https://onelake\.dfs\.fabric\.microsoft\.com/[^/]+/[^/]+/Files/.+ ]]; then
+            echo "::error::ONELAKE_OUTPUT_FOLDER must be a OneLake HTTPS folder URL under a lakehouse's Files directory."
+            exit 1
+          fi
+
+      - name: Check out the code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET runtime
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download and install Fab Inspector CLI on Linux
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/download-fab-inspector-linux
+        with:
+          version: ${{ inputs.version }}
+
+      - name: Download and install Fab Inspector CLI on Windows
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/download-fab-inspector-windows
+        with:
+          version: ${{ inputs.version }}
+
+      - name: Download and install Fab Inspector CLI on macOS
+        if: runner.os == 'macOS'
+        uses: ./.github/actions/download-fab-inspector-macos
+        with:
+          version: ${{ inputs.version }}
+
+      - name: Request GitHub OIDC assertion
+        id: oidc
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const token = await core.getIDToken('api://AzureADTokenExchange');
+            if (!token) throw new Error('GitHub returned an empty OIDC assertion.');
+            core.setSecret(token);
+            core.setOutput('token', token);
+
+      - name: Run Fab Inspector CLI (OIDC federation)
+        shell: bash
+        env:
+          FABRIC_FEDERATED_TOKEN: ${{ steps.oidc.outputs.token }}
+        run: |
+          fab-inspector \
+            -fabricitem ./src \
+            -rulescatalog ./fab-inspector-catalogs/sample-catalog.json \
+            -authmethod federatedtoken \
+            -output "$ONELAKE_OUTPUT_FOLDER" \
+            -formats "GitHub,JSON"

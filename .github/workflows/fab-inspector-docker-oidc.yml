@@ -1,0 +1,67 @@
+name: fab-inspector-docker-oidc
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run-fab-inspector-docker:
+    runs-on: ubuntu-latest
+    environment: fabric
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FABRIC_CLIENT_ID: ${{ vars.FABRIC_CLIENT_ID }}
+      FABRIC_TENANT_ID: ${{ vars.FABRIC_TENANT_ID }}
+      ONELAKE_OUTPUT_FOLDER: ${{ vars.ONELAKE_OUTPUT_FOLDER }}
+      FAB_INSPECTOR_IMAGE: ghcr.io/natvang/fab-inspector:v4.2.0
+
+    steps:
+      - name: Validate configuration
+        shell: bash
+        run: |
+          : "${FABRIC_CLIENT_ID:?Set the fabric environment variable FABRIC_CLIENT_ID}"
+          : "${FABRIC_TENANT_ID:?Set the fabric environment variable FABRIC_TENANT_ID}"
+          : "${ONELAKE_OUTPUT_FOLDER:?Set the fabric environment variable ONELAKE_OUTPUT_FOLDER}"
+          if [[ ! "$ONELAKE_OUTPUT_FOLDER" =~ ^https://onelake\.dfs\.fabric\.microsoft\.com/[^/]+/[^/]+/Files/.+ ]]; then
+            echo "::error::ONELAKE_OUTPUT_FOLDER must be a OneLake HTTPS folder URL under a lakehouse's Files directory."
+            exit 1
+          fi
+
+      - name: Check out the code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Pull Fab Inspector image
+        run: docker pull "$FAB_INSPECTOR_IMAGE"
+
+      - name: Request GitHub OIDC assertion
+        id: oidc
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const token = await core.getIDToken('api://AzureADTokenExchange');
+            if (!token) throw new Error('GitHub returned an empty OIDC assertion.');
+            core.setSecret(token);
+            core.setOutput('token', token);
+
+      - name: Run Fab Inspector container (OIDC federation)
+        env:
+          FABRIC_FEDERATED_TOKEN: ${{ steps.oidc.outputs.token }}
+        run: |
+          docker run --rm \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/src,target=/src,readonly" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/fab-inspector-catalogs,target=/catalogs,readonly" \
+            --env FABRIC_CLIENT_ID \
+            --env FABRIC_TENANT_ID \
+            --env FABRIC_FEDERATED_TOKEN \
+            "$FAB_INSPECTOR_IMAGE" \
+            -fabricitem /src \
+            -rulescatalog /catalogs/sample-catalog.json \
+            -authmethod federatedtoken \
+            -output "$ONELAKE_OUTPUT_FOLDER" \
+            -formats "GitHub,JSON"
