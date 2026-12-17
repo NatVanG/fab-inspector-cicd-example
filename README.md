@@ -11,7 +11,7 @@ This repository demonstrates a Fabric CI/CD scenario using [Fab Inspector](https
 This repo includes four manual (`workflow_dispatch`) examples:
 
 - `.github/workflows/fab-inspector-docker.yml`
-	- Uses the published container image `ghcr.io/natvang/fab-inspector:latest`.
+	- Uses the published container image `ghcr.io/natvang/fab-inspector`, with an optional `version` tag (default `latest`, for example `v4.2.0`).
 	- Mounts the repository folders into the container:
 		- `${{ github.workspace }}/src` -> `/src`
 		- `${{ github.workspace }}/fab-inspector-rules` -> `/rules`
@@ -24,6 +24,7 @@ This repo includes four manual (`workflow_dispatch`) examples:
 - `.github/workflows/fab-inspector-docker-clientsecret.yml`
 	- Variant of the Docker workflow that authenticates using a service principal (client secret).
 	- Uses the same container image and volume mounts as the standard Docker workflow.
+	- Accepts the same optional `version` image tag.
 	- Additionally passes `-authmethod clientsecret` along with `FABRIC_CLIENT_ID`, `FABRIC_TENANT_ID`, and `FABRIC_CLIENT_SECRET` secrets.
 	- Writes results to a OneLake output folder (`ONELAKE_OUTPUT_FOLDER` variable) and uses `-formats "GitHub,JSON"`.
 	- Provides authenticated access to Fabric resources and want to persist results to OneLake.
@@ -58,9 +59,9 @@ This repo includes four manual (`workflow_dispatch`) examples:
 	 - `fab-inspector-cli`
 	 - `fab-inspector-cli-clientsecret`
 4. Click **Run workflow**.
-5. For `fab-inspector-cli` or `fab-inspector-cli-clientsecret`, select `runner` and optionally set `version` (for example `v3.3.0`), then run.
+5. Optionally set `version` for either Docker workflow (for example `v4.2.0`); the default is `latest`. For either CLI workflow, select `runner` and optionally set `version` (for example `v3.3.0`).
 6. For the `clientsecret` variants, ensure the `FABRIC_CLIENT_ID`, `FABRIC_TENANT_ID`, and `FABRIC_CLIENT_SECRET` secrets and the `ONELAKE_OUTPUT_FOLDER` variable are configured in your repository settings. :warning: **Do not commit secrets to source control.** Use GitHub secrets for sensitive values.
-6. Review results in the workflow logs and annotations (GitHub format output).
+7. Review results in the workflow logs and annotations (GitHub format output).
 
 ## Customizing For Your Project
 
@@ -74,5 +75,5 @@ This repo includes four manual (`workflow_dispatch`) examples:
 ## Notes
 
 - Both examples run on `ubuntu-latest`.
-- The Docker workflow always uses the image `latest` tag.
+- Both Docker workflows default to the image `latest` tag and can use a specific image tag.
 - The CLI workflow lets you pin to a specific release tag for reproducible CI behavior.
